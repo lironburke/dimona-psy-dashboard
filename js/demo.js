@@ -1,5 +1,5 @@
 // נתוני הדגמה בדויים. התאריכים מחושבים ביחס להיום, כך שההדגמה נשארת עדכנית.
-import { addDays, iso } from './util.js?v=202612021618';
+import { addDays, iso } from './util.js?v=202612021629';
 
 export const STAGES = [
   'נפתחה דרישה',

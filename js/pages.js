@@ -1,10 +1,10 @@
 // מסכי העדכון וההזנה: משימות, רכש, תקציבים, אירועים, רשימת המתנה, תוכנית העבודה,
 // ומסך "עדכון שבועי" שמרכז את שגרת העדכון של המזכירה.
-import * as store from './store.js?v=202612021618';
-import { STAGES } from './demo.js?v=202612021618';
-import { THRESHOLDS as T } from './config.js?v=202612021618';
+import * as store from './store.js?v=202612021629';
+import { STAGES } from './demo.js?v=202612021629';
+import { THRESHOLDS as T } from './config.js?v=202612021629';
 import { esc, fmtDate, fmtDateFull, shekel, pct, daysBetween, iso, parse, addDays,
-         DAY_LETTERS, DAY_NAMES, weekStart } from './util.js?v=202612021618';
+         DAY_LETTERS, DAY_NAMES, weekStart } from './util.js?v=202612021629';
 
 const todayIso = iso(new Date());
 
@@ -129,12 +129,15 @@ export function ordersPage(ctx) {
           <button class="card-main" data-edit="${o.id}"><b>${esc(o.desc)}</b>
             <span>${shekel(o.actual ?? o.estimate)} · ${esc(secName(o.section))}</span>
             <small>${stuck ? `תקועה ${days} ימים` : `${days} ימים בשלב`}</small></button>
-          ${i < 6 ? `<button class="advance" data-advance="${o.id}" title="העברה לשלב: ${STAGES[i + 1]}">← ${STAGES[i + 1]}</button>` : ''}
+          <div class="moves">
+            ${i > 0 ? `<button class="back-stage" data-back="${o.id}" title="החזרה לשלב: ${STAGES[i - 1]}">→ שלב קודם</button>` : ''}
+            ${i < 6 ? `<button class="advance" data-advance="${o.id}" title="העברה לשלב: ${STAGES[i + 1]}">שלב הבא ←</button>` : ''}
+          </div>
         </div>`;
       }).join('')}</div>`;
   }).join('');
   const cancelled = s.orders.filter(o => o.cancelled);
-  ctx.render(`${pageHead('רכש והזמנות', 'לחיצה על כרטיס פותחת אותו לעריכה. הכפתור בתחתית הכרטיס מעביר את ההזמנה לשלב הבא.', '<button class="primary" data-new>+ הזמנה חדשה</button>')}
+  ctx.render(`${pageHead('רכש והזמנות', 'לחיצה על כרטיס פותחת אותו לעריכה. הכפתורים בתחתית הכרטיס מעבירים את ההזמנה לשלב הבא או מחזירים אותה לשלב הקודם.', '<button class="primary" data-new>+ הזמנה חדשה</button>')}
     ${flash()}
     ${editing ? editor('ed', ui.edit === 'new' ? 'הזמנה חדשה' : 'עריכת הזמנה', fields, editing,
       { onDelete: ui.edit !== 'new', extraButtons: ui.edit !== 'new' ? '<button type="button" class="ghost" data-cancel-order>סימון כ"בוטל"</button>' : '' }) : ''}
@@ -150,6 +153,11 @@ export function ordersPage(ctx) {
     const o = s.orders.find(x => x.id === Number(b.dataset.advance));
     store.upsert('orders', { ...o, stage: o.stage + 1, stageSince: todayIso }, ctx.user);
     ui.flash = `"${o.desc}" הועברה לשלב: ${STAGES[o.stage]}`; ordersPage(ctx);
+  }));
+  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => {
+    const o = s.orders.find(x => x.id === Number(b.dataset.back));
+    store.upsert('orders', { ...o, stage: o.stage - 1, stageSince: todayIso }, ctx.user);
+    ui.flash = `"${o.desc}" הוחזרה לשלב: ${STAGES[o.stage]}`; ordersPage(ctx);
   }));
   document.querySelector('[data-cancel-order]')?.addEventListener('click', () => {
     store.upsert('orders', { ...editing, cancelled: true }, ctx.user);

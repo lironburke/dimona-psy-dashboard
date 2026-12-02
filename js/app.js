@@ -1,5 +1,6 @@
 import { DEMO_MODE, THRESHOLDS as T } from './config.js';
 import * as store from './store.js';
+import * as pages from './pages.js';
 import { STAGES } from './demo.js';
 import { esc, fmtDate, fmtDateFull, shekel, pct, daysBetween, parse, iso, addDays,
          DAY_NAMES, DAY_LETTERS, weekStart, yearFraction } from './util.js';
@@ -171,6 +172,7 @@ function topbar(s) {
   return `<header class="topbar">
     <div class="brand"><h1>השירות הפסיכולוגי-חינוכי דימונה</h1><span>יום ${DAY_NAMES[today.getDay()]}, ${fmtDateFull(todayIso)}</span></div>
     <div class="alerts">${a.length ? a.map(x => `<span class="alert-chip">${x}</span>`).join('') : '<span class="ok-chip">אין התראות</span>'}</div>
+    <a href="#/update" class="update-btn">עדכון שבועי</a>
     <div class="who">${DEMO_MODE ? '<span class="demo">מצב הדגמה</span>' : ''}<span>${esc(getUser())}</span><button id="logout" class="link">יציאה</button></div>
   </header>`;
 }
@@ -184,11 +186,15 @@ function home() {
   bind();
 }
 
-function placeholder(name) {
-  const s = store.get();
-  app.innerHTML = `${topbar(s)}<main class="page"><a href="#/" class="back">→ חזרה למסך הבית</a>
-    <h2>${name}</h2><p class="empty">המסך המלא ייבנה בשלבים הבאים של הפיתוח.</p></main>`;
-  bind();
+function page(fn) {
+  const ctx = {
+    user: getUser(),
+    render: html => {
+      app.innerHTML = `${topbar(store.get())}<main class="page">${html}</main>`;
+      bind();
+    },
+  };
+  fn(ctx);
 }
 
 function login() {
@@ -223,14 +229,17 @@ function bind() {
   document.getElementById('all-staff')?.addEventListener('change', e => { window.__showAllStaff = e.target.checked; home(); });
 }
 
-const PAGES = { tasks: 'משימות המנהל', orders: 'רכש והזמנות', budgets: 'תקציבים', events: 'אירועים וועדות',
-                workplan: 'תוכנית העבודה', waitlist: 'רשימת המתנה' };
+const PAGES = { tasks: pages.tasksPage, orders: pages.ordersPage, budgets: pages.budgetsPage,
+                events: pages.eventsPage, workplan: pages.workplanPage, waitlist: pages.waitlistPage,
+                update: pages.updatePage };
 
 async function route() {
   if (!getUser()) return login();
   if (!store.get()) await store.load();
-  const page = location.hash.replace(/^#\/?/, '');
-  if (PAGES[page]) placeholder(PAGES[page]); else home();
+  pages.resetUI();
+  const name = location.hash.replace(/^#\/?/, '');
+  if (PAGES[name]) page(PAGES[name]); else home();
+  window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', route);

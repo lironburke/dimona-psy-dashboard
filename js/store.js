@@ -43,6 +43,39 @@ export function updateTask(id, patch, by) {
   touch('tasks', by); persist();
 }
 
+// פעולות כלליות על אוסף (tasks / orders / events)
+export function upsert(collection, item, by) {
+  const list = state[collection];
+  if (item.id) {
+    const cur = list.find(x => x.id === item.id);
+    if (cur) Object.assign(cur, item); else list.push(item);
+  } else {
+    item.id = state.nextId++;
+    list.push(item);
+  }
+  touch(collection, by); persist();
+  return item;
+}
+
+export function remove(collection, id, by) {
+  state[collection] = state[collection].filter(x => x.id !== id);
+  touch(collection, by); persist();
+}
+
+export function saveBudgets(rows, reportDate, by) {
+  rows.forEach(r => Object.assign(state.budgets.find(b => b.id === r.id), r));
+  touch('budgets', by);
+  state.updated.budgets.reportDate = reportDate;
+  persist();
+}
+
+export function saveWaitlistWeek(week, by) {
+  const i = state.waitlist.findIndex(w => w.weekOf === week.weekOf);
+  if (i >= 0) state.waitlist[i] = week; else state.waitlist.push(week);
+  state.waitlist.sort((a, b) => a.weekOf.localeCompare(b.weekOf));
+  touch('waitlist', by); persist();
+}
+
 export function resetDemo() {
   try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 }

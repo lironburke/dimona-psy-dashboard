@@ -7,7 +7,7 @@ export const parse = s => { const [y, m, d] = s.split('-').map(Number); return n
 export const daysBetween = (a, b) => Math.round((parse(iso(b)) - parse(iso(a))) / 864e5);
 export const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${Number(d)}.${Number(m)}`; };
 export const fmtDateFull = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
-export const shekel = n => '₪' + Math.round(n).toLocaleString('he-IL');
+export const shekel = n => (n < 0 ? '‎-' : '') + '₪' + Math.abs(Math.round(n)).toLocaleString('he-IL');
 export const pct = x => Math.round(x * 100) + '%';
 export const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 export const DAY_LETTERS = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];

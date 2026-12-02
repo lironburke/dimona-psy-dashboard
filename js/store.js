@@ -1,10 +1,10 @@
 // שכבת הנתונים. במצב הדגמה הנתונים נשמרים בדפדפן בלבד (localStorage).
 // בשלב 0 יתווסף כאן חיבור ל-Supabase, בלי לשנות את שאר הקוד.
-import { DEMO_MODE } from './config.js?v=202612021629';
-import { buildDemo } from './demo.js?v=202612021629';
-import { iso } from './util.js?v=202612021629';
+import { DEMO_MODE } from './config.js?v=202612021631';
+import { buildDemo } from './demo.js?v=202612021631';
+import { iso } from './util.js?v=202612021631';
 
-const KEY = 'dimona-dashboard-demo-v1';
+const KEY = 'dimona-dashboard-demo-v2';
 let state = null;
 
 function persist() {
@@ -33,7 +33,7 @@ export function touch(component, by) {
 
 export function addTask(task, by) {
   state.tasks.push({ id: state.nextId++, status: 'פתוח', priority: 'רגיל', due: null, source: '',
-                     waitingFor: '', notes: '', createdBy: by, ...task });
+                     waitingFor: '', notes: '', createdBy: by, createdOn: iso(new Date()), ...task });
   touch('tasks', by); persist();
 }
 

@@ -1,9 +1,9 @@
-import { DEMO_MODE, THRESHOLDS as T } from './config.js?v=202612021629';
-import * as store from './store.js?v=202612021629';
-import * as pages from './pages.js?v=202612021629';
-import { STAGES } from './demo.js?v=202612021629';
+import { DEMO_MODE, THRESHOLDS as T } from './config.js?v=202612021631';
+import * as store from './store.js?v=202612021631';
+import * as pages from './pages.js?v=202612021631';
+import { STAGES } from './demo.js?v=202612021631';
 import { esc, fmtDate, fmtDateFull, shekel, pct, daysBetween, parse, iso, addDays,
-         DAY_NAMES, DAY_LETTERS, weekStart, yearFraction } from './util.js?v=202612021629';
+         DAY_NAMES, DAY_LETTERS, weekStart, yearFraction } from './util.js?v=202612021631';
 
 const app = document.getElementById('app');
 const today = new Date();
@@ -62,7 +62,7 @@ function tasksTile(s) {
         <span class="task-title">${esc(t.title)}</span>
         <span class="task-meta">${t.priority === 'דחוף' ? '<em class="pill urgent">דחוף</em>' : ''}${t.status === 'ממתין לגורם אחר' ? `<em class="pill wait">ממתין ל${esc(t.waitingFor)}</em>` : ''}${t.createdBy === 'מזכירה' ? '<em class="pill sec">נרשם ע"י המזכירה</em>' : ''}</span>
       </div>
-      <span class="task-due">${t.due ? (late ? 'באיחור · ' : '') + fmtDate(t.due) : 'ללא תאריך'}</span></li>`;
+      <span class="task-dates">${t.createdOn ? `<small>נפתחה ${fmtDate(t.createdOn)}</small>` : ''}<span class="task-due">${t.due ? (late ? 'באיחור · ' : 'יעד ') + fmtDate(t.due) : 'ללא תאריך יעד'}</span></span></li>`;
   }).join('');
   return tile('tasks', 'משימות המנהל', 'tasks', `
     <div class="counters">${counter(open.length, 'פתוחות')}${counter(overdue, 'באיחור', overdue ? 'bad' : '')}${counter(waiting, 'ממתינות לאחרים')}</div>

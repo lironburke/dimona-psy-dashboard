@@ -77,6 +77,8 @@ button { font: inherit; cursor: pointer; }
 .pill.urgent { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
 .pill.wait { background: var(--warn-soft); color: var(--warn); }
 .pill.sec { background: var(--meeting-soft); color: var(--meeting); }
+.task-dates { display: flex; flex-direction: column; align-items: flex-end; text-align: left; line-height: 1.25; }
+.task-dates small { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
 .task-due { font-size: 13px; color: var(--quiet); white-space: nowrap; }
 .task.late .task-due { color: var(--bad); font-weight: 700; }
 .task.late { background: linear-gradient(to left, var(--bad-soft), transparent 40%); }

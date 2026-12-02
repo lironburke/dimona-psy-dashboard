@@ -1,10 +1,10 @@
 // מסכי העדכון וההזנה: משימות, רכש, תקציבים, אירועים, רשימת המתנה, תוכנית העבודה,
 // ומסך "עדכון שבועי" שמרכז את שגרת העדכון של המזכירה.
-import * as store from './store.js?v=202612021629';
-import { STAGES } from './demo.js?v=202612021629';
-import { THRESHOLDS as T } from './config.js?v=202612021629';
+import * as store from './store.js?v=202612021631';
+import { STAGES } from './demo.js?v=202612021631';
+import { THRESHOLDS as T } from './config.js?v=202612021631';
 import { esc, fmtDate, fmtDateFull, shekel, pct, daysBetween, iso, parse, addDays,
-         DAY_LETTERS, DAY_NAMES, weekStart } from './util.js?v=202612021629';
+         DAY_LETTERS, DAY_NAMES, weekStart } from './util.js?v=202612021631';
 
 const todayIso = iso(new Date());
 
@@ -70,6 +70,10 @@ export function resetUI() { ui.edit = null; ui.flash = ''; }
 function flash() { const f = ui.flash; ui.flash = ''; return f ? saved(f) : ''; }
 
 // ---------- tasks ----------
+function openFor(createdOn) {
+  const n = daysBetween(createdOn, new Date());
+  return n <= 0 ? 'נפתחה היום' : n === 1 ? 'פתוחה יום אחד' : `פתוחה ${n} ימים`;
+}
 const TASK_FIELDS = [
   { k: 'title', label: 'כותרת', req: true, wide: true },
   { k: 'due', label: 'תאריך יעד', type: 'date' },
@@ -86,16 +90,19 @@ export function tasksPage(ctx) {
   const editing = ui.edit === 'new' ? {} : s.tasks.find(t => t.id === ui.edit);
   const row = t => `<tr class="${t.due && t.due < todayIso && t.status !== 'הושלם' ? 'late' : ''}">
     <td><b>${esc(t.title)}</b>${t.notes ? `<small>${esc(t.notes)}</small>` : ''}</td>
+    <td>${t.createdOn ? `${fmtDateFull(t.createdOn)}<small>${t.status === 'הושלם' && t.doneOn ? `הושלמה ${fmtDateFull(t.doneOn)}` : openFor(t.createdOn)}</small>` : '—'}</td>
     <td>${t.due ? fmtDateFull(t.due) : '—'}</td><td>${t.priority}</td><td>${esc(t.status)}${t.waitingFor ? ` (${esc(t.waitingFor)})` : ''}</td>
     <td>${esc(t.source || '')}</td><td>${esc(t.createdBy || '')}</td>
     <td><button class="link" data-edit="${t.id}">עריכה</button></td></tr>`;
   ctx.render(`${pageHead('משימות המנהל', 'גם המזכירה יכולה להוסיף משימות למנהל.', '<button class="primary" data-new>+ משימה חדשה</button>')}
     ${flash()}
-    ${editing ? editor('ed', ui.edit === 'new' ? 'משימה חדשה' : 'עריכת משימה', TASK_FIELDS, editing, { onDelete: ui.edit !== 'new' }) : ''}
-    <table class="data"><thead><tr><th>משימה</th><th>תאריך יעד</th><th>עדיפות</th><th>סטטוס</th><th>מקור</th><th>נרשם ע"י</th><th></th></tr></thead>
-    <tbody>${open.map(row).join('') || '<tr><td colspan="7" class="empty">אין משימות פתוחות</td></tr>'}</tbody></table>
+    ${editing ? editor('ed', ui.edit === 'new' ? 'משימה חדשה' : `עריכת משימה · נפתחה ${fmtDateFull(editing.createdOn)} ע"י ${esc(editing.createdBy || '')}`, TASK_FIELDS, editing, { onDelete: ui.edit !== 'new' }) : ''}
+    <table class="data"><thead><tr><th>משימה</th><th>נפתחה</th><th>תאריך יעד</th><th>עדיפות</th><th>סטטוס</th><th>מקור</th><th>נרשם ע"י</th><th></th></tr></thead>
+    <tbody>${open.map(row).join('') || '<tr><td colspan="8" class="empty">אין משימות פתוחות</td></tr>'}</tbody></table>
     ${done.length ? `<details class="archive"><summary>ארכיון – ${done.length} משימות שהושלמו</summary><table class="data"><tbody>${done.map(row).join('')}</tbody></table></details>` : ''}`);
-  bindList(ctx, 'tasks', TASK_FIELDS, editing, v => ({ ...v, createdBy: editing?.createdBy || ctx.user }));
+  bindList(ctx, 'tasks', TASK_FIELDS, editing, v => ({ ...v, createdBy: editing?.createdBy || ctx.user,
+    createdOn: editing?.createdOn || todayIso,
+    doneOn: v.status === 'הושלם' ? (editing?.doneOn || todayIso) : null }));
 }
 
 // ---------- orders ----------

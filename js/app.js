@@ -1,9 +1,9 @@
-import { DEMO_MODE, THRESHOLDS as T } from './config.js';
-import * as store from './store.js';
-import * as pages from './pages.js';
-import { STAGES } from './demo.js';
+import { DEMO_MODE, THRESHOLDS as T } from './config.js?v=202612021618';
+import * as store from './store.js?v=202612021618';
+import * as pages from './pages.js?v=202612021618';
+import { STAGES } from './demo.js?v=202612021618';
 import { esc, fmtDate, fmtDateFull, shekel, pct, daysBetween, parse, iso, addDays,
-         DAY_NAMES, DAY_LETTERS, weekStart, yearFraction } from './util.js';
+         DAY_NAMES, DAY_LETTERS, weekStart, yearFraction } from './util.js?v=202612021618';
 
 const app = document.getElementById('app');
 const today = new Date();

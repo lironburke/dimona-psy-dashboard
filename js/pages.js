@@ -1,10 +1,10 @@
 // מסכי העדכון וההזנה: משימות, רכש, תקציבים, אירועים, רשימת המתנה, תוכנית העבודה,
 // ומסך "עדכון שבועי" שמרכז את שגרת העדכון של המזכירה.
-import * as store from './store.js';
-import { STAGES } from './demo.js';
-import { THRESHOLDS as T } from './config.js';
+import * as store from './store.js?v=202612021618';
+import { STAGES } from './demo.js?v=202612021618';
+import { THRESHOLDS as T } from './config.js?v=202612021618';
 import { esc, fmtDate, fmtDateFull, shekel, pct, daysBetween, iso, parse, addDays,
-         DAY_LETTERS, DAY_NAMES, weekStart } from './util.js';
+         DAY_LETTERS, DAY_NAMES, weekStart } from './util.js?v=202612021618';
 
 const todayIso = iso(new Date());
 

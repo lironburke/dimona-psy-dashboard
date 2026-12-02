@@ -1,8 +1,8 @@
 // שכבת הנתונים. במצב הדגמה הנתונים נשמרים בדפדפן בלבד (localStorage).
 // בשלב 0 יתווסף כאן חיבור ל-Supabase, בלי לשנות את שאר הקוד.
-import { DEMO_MODE } from './config.js';
-import { buildDemo } from './demo.js';
-import { iso } from './util.js';
+import { DEMO_MODE } from './config.js?v=202612021618';
+import { buildDemo } from './demo.js?v=202612021618';
+import { iso } from './util.js?v=202612021618';
 
 const KEY = 'dimona-dashboard-demo-v1';
 let state = null;
